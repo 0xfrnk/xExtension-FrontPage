@@ -4,6 +4,10 @@ An extension for [FreshRSS](https://github.com/FreshRSS/FreshRSS): a front page 
 that of a newspaper, with the latest articles of each category, grouped by section.
 Styled for the [FreshTiles](https://github.com/0xfrnk/freshtiles) theme.
 
+<img src="screenshots/front-page-dark.webp" alt="Front page in the dark variant: a lead story across the full width, a section with one large and six small tiles, and a section with small tiles only" width="49%"> <img src="screenshots/front-page-light.webp" alt="The same front page in the light variant" width="49%">
+
+The articles in the screenshots are made up.
+
 ## The page
 
 The sections follow the order of the categories in the sidebar. Each category has one
@@ -23,6 +27,10 @@ The large tile goes to the first of the six latest articles that has an image. I
 that are less than 560 px wide according to the feed do not count. If an image only
 turns out to be too small in the browser, it moves next to the text.
 
+On a phone, everything is in one column:
+
+<img src="screenshots/mobile-light.webp" alt="Front page on a phone: lead story with four headlines, below it the first section" width="300">
+
 If the lead story is a summary of the
 [Daily Digest](https://github.com/stdAri/xExtension-DailyDigest) extension, it shows
 the headlines of the summary with the names of the feeds. This needs “Summary” in the
@@ -39,8 +47,9 @@ article header (*Configuration → Display*).
 
 ## Requirements
 
-Tested with **FreshRSS 1.31.0** and FreshTiles, in Chrome on a desktop computer with the
-dark variant. Phones, the light variant and turning the extension off are untested.
+Tested with **FreshRSS 1.31.0** and FreshTiles, in Chrome on a desktop computer, with the
+dark and the light variant. Narrow screens were only tested in an emulated window, not on
+a phone. Turning the extension off is untested.
 
 FreshTiles has to be from 20 December 2026 or later. With an older version, the back
 button can return to the front page but show the articles of another view.
