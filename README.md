@@ -39,8 +39,8 @@ in the article header (*Configuration → Display*).
 ## Behaviour
 
 - Read articles stay on the page. The filters in the toolbar work here as well.
-- Scrolling neither marks articles as read nor loads more. Opening an article marks it
-  as read as usual.
+- Articles are marked as read as set under *Configuration → Reading*, also while
+  scrolling. Scrolling does not load more.
 - “Mark as read” in the toolbar applies to the whole main stream, including articles
   that are not on the front page.
 - Searching, sorting and choosing a feed lead to the normal view.
@@ -87,8 +87,8 @@ resets the default view to the normal one.
 
 The extension uses the template `index/normal.phtml` of FreshRSS and adds to its output.
 If the start of an article changes there (`<div class="flux…" id="flux_…">`), headings
-and tile sizes are missing and scrolling marks articles as read again. The pattern is
-`TILE_START` in `Controllers/frontpageController.php`.
+and tile sizes are missing. The pattern is `TILE_START` in
+`Controllers/frontpageController.php`.
 
 FreshRSS has no interface for entries in the sidebar, so `static/frontpage.js` adds the
 one for the front page.

@@ -217,9 +217,8 @@ final class FreshExtension_frontpage_Controller extends FreshRSS_index_Controlle
 		$id = '';
 		$result = preg_replace_callback(self::TILE_START, function (array $match) use (&$id): string {
 			$id = $match[2];
-			// FreshRSS does not mark articles with keep_unread as read while scrolling
 			return ($this->headings[$id] ?? '') .
-				'<div class="flux' . $match[1] . ' keep_unread ' . ($this->classes[$id] ?? '') . '" id="flux_' . $id . '"';
+				'<div class="flux' . $match[1] . ' ' . ($this->classes[$id] ?? '') . '" id="flux_' . $id . '"';
 		}, $html);
 		if ($id === '') {
 			return str_replace('<main id="stream" class="normal', '<main id="stream" class="normal frontpage', $html);
