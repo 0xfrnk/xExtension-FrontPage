@@ -94,33 +94,52 @@
 	-webkit-line-clamp: 6;
 }
 
-/* With three columns and no large image, the tile is only as tall as two small ones. The
- * third small one stays on the right, the fourth fills the space below the large one; if
- * there is no fourth, the third does. Lines counted from the end do not create new columns
- * when the grid gets narrower */
-#stream.normal.frontpage[data-freshtiles-cols="3"] > .frontpage-lead:is(.frontpage-small-image, :not(:has(.item.thumbnail img))) + .flux + .flux + .frontpage-compact:has(+ .flux) {
-	grid-column: -2 / -1;
-}
-
-#stream.normal.frontpage[data-freshtiles-cols="3"] > .frontpage-lead:is(.frontpage-small-image, :not(:has(.item.thumbnail img))) + .flux + .flux + .frontpage-compact:not(:has(+ .flux)),
-#stream.normal.frontpage[data-freshtiles-cols="3"] > .frontpage-lead:is(.frontpage-small-image, :not(:has(.item.thumbnail img))) + .flux + .flux + .flux + .frontpage-compact {
+/* With three columns and no large image, the tile is only as tall as two small ones: the
+ * third small one goes below it, the fourth to the right again. In this order, because the
+ * grid never places a tile higher than the one before it. Lines counted from the end do
+ * not create new columns when the grid gets narrower */
+#stream.normal.frontpage[data-freshtiles-cols="3"] > .frontpage-lead:is(.frontpage-small-image, :not(:has(.item.thumbnail img))) + .flux + .flux + .frontpage-compact {
 	grid-column: 1 / -2;
 }
 
-/*=== Small tiles: feed, date, title and a small image on the right */
+#stream.normal.frontpage[data-freshtiles-cols="3"] > .frontpage-lead:is(.frontpage-small-image, :not(:has(.item.thumbnail img))) + .flux + .flux + .flux + .frontpage-compact {
+	grid-column: -2 / -1;
+}
+
+/*=== Small tiles: feed, date, title, a small image on the right and the footer of the large ones */
 #stream.normal.frontpage > .frontpage-compact .flux_header {
-	padding-bottom: 1rem;
 	grid-template-columns: minmax(0, 1fr) auto;
-	grid-template-rows: auto 1fr;
+	grid-template-rows: auto 1fr auto;
 	grid-template-areas: "site  date"
-		"title title";
-	align-items: start;
+		"title title"
+		".     link";
 }
 
 #stream.normal.frontpage > .frontpage-compact:has(.item.thumbnail img) .flux_header {
 	grid-template-columns: minmax(0, 1fr) auto 5.25rem;
 	grid-template-areas: "site  date  thumb"
-		"title title thumb";
+		"title title thumb"
+		".     .     link";
+}
+
+/* The icons share one cell and are moved apart by their position. With a column for each
+ * of them, as in large tiles, a long date would leave no room and cut them off */
+#stream.normal.frontpage > .flux.frontpage-compact .flux_header > .item:is(.manage, .labels, .share) {
+	margin-inline-start: calc(var(--frontpage-icons-before, 0) * (16px + 2 * var(--freshtiles-icon-pad)) - var(--freshtiles-icon-pad));
+	grid-area: 3 / 1 / auto / -1;
+	justify-self: start;
+}
+
+#stream.normal.frontpage > .frontpage-compact .flux_header > :nth-child(2 of .manage, .labels, .share) {
+	--frontpage-icons-before: 1;
+}
+
+#stream.normal.frontpage > .frontpage-compact .flux_header > :nth-child(3 of .manage, .labels, .share) {
+	--frontpage-icons-before: 2;
+}
+
+#stream.normal.frontpage > .frontpage-compact .flux_header > :nth-child(4 of .manage, .labels, .share) {
+	--frontpage-icons-before: 3;
 }
 
 #stream.normal.frontpage > .frontpage-compact .flux_header > .item.thumbnail,
@@ -134,9 +153,10 @@
 
 #stream.normal.frontpage > .frontpage-compact .flux_header .item-element.title {
 	font-size: 1rem;
+	align-self: start;
 }
 
-#stream.normal.frontpage > .frontpage-compact .flux_header :is(.summary, .item.manage, .item.labels, .item.share, .item.link) {
+#stream.normal.frontpage > .frontpage-compact .flux_header .summary {
 	display: none;
 }
 
