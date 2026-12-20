@@ -7,23 +7,22 @@
 /*=== Section headings */
 #stream.normal.frontpage > .transition {
 	padding: 1.9rem .15rem .75rem;
+	letter-spacing: 0;
+	text-transform: none;
 }
 
 #stream.normal.frontpage > .transition .transition-value a {
-	font-family: var(--freshtiles-font-display);
 	color: var(--freshtiles-text);
+	font-family: var(--freshtiles-font-display);
 	font-size: 1.35rem;
 	font-weight: 680;
 	letter-spacing: -.015em;
-	text-transform: none;
 }
 
 #stream.normal.frontpage > .transition .name a {
 	color: var(--freshtiles-accent-text);
 	font-size: .82rem;
 	font-weight: 550;
-	letter-spacing: 0;
-	text-transform: none;
 }
 
 #stream.normal.frontpage > .transition .transition-value a:hover {
@@ -38,8 +37,8 @@
 .frontpage-more {
 	margin: calc(-1 * var(--freshtiles-icon-pad));
 	padding: var(--freshtiles-icon-pad);
-	border-radius: var(--freshtiles-radius-sm);
 	display: flex;
+	border-radius: var(--freshtiles-radius-sm);
 	order: 3;
 	transition: background-color var(--freshtiles-fast);
 }
@@ -120,6 +119,7 @@
  * third small one goes below it, the fourth to the right again. In this order, because the
  * grid never places a tile higher than the one before it. Lines counted from the end do
  * not create new columns when the grid gets narrower */
+
 #stream.normal.frontpage[data-freshtiles-cols="3"] > .frontpage-lead:is(.frontpage-small-image, :not(:has(.item.thumbnail img))) + .flux + .flux + .frontpage-compact {
 	grid-column: 1 / -2;
 }
@@ -146,6 +146,7 @@
 
 /* The icons share one cell and are moved apart by their position. With a column for each
  * of them, as in large tiles, a long date would leave no room and cut them off */
+
 #stream.normal.frontpage > .flux.frontpage-compact .flux_header > .item:is(.manage, .labels, .share) {
 	margin-inline-start: calc(var(--frontpage-icons-before, 0) * (16px + 2 * var(--freshtiles-icon-pad)) - var(--freshtiles-icon-pad));
 	grid-area: 3 / 1 / auto / -1;
@@ -184,6 +185,7 @@
 
 /* With three columns, the fourth tile would be alone in its row. It has to be there when
  * open, because the reading pane is inside the tile */
+
 #stream.normal.frontpage[data-freshtiles-cols="3"] > .frontpage-spare:not(.active) {
 	display: none;
 }

@@ -142,7 +142,7 @@ final class FreshExtension_frontpage_Controller extends FreshRSS_index_Controlle
 				break;
 			}
 		}
-		$entries = [$entries[$lead], ...array_values(array_diff_key($entries, [$lead => true]))];
+		$entries = [$entries[$lead], ...array_diff_key($entries, [$lead => true])];
 		$entries = array_slice($entries, 0, $count);
 		foreach ($entries as $i => $entry) {
 			$this->classes[$entry->id()] = $i === 0 ? 'frontpage-lead' : 'frontpage-compact';
@@ -219,14 +219,10 @@ final class FreshExtension_frontpage_Controller extends FreshRSS_index_Controlle
 				$sources[] = $feeds[$link->getAttribute('href')] ?? '';
 			}
 			$sources = implode(' · ', array_unique(array_filter($sources)));
-			$items .= '<li>' . self::escape(rtrim($xpath->evaluate('string(strong)', $item), ': ')) .
-				($sources === '' ? '' : '<small>' . self::escape($sources) . '</small>') . '</li>';
+			$items .= '<li>' . Minz_Helper::htmlspecialchars_utf8(rtrim($xpath->evaluate('string(strong)', $item), ': ')) .
+				($sources === '' ? '' : '<small>' . Minz_Helper::htmlspecialchars_utf8($sources) . '</small>') . '</li>';
 		}
 		return $items === '' ? '' : '<ul class="frontpage-points">' . $items . '</ul>';
-	}
-
-	private static function escape(string $text): string {
-		return htmlspecialchars($text, ENT_COMPAT, 'UTF-8');
 	}
 
 	/**
