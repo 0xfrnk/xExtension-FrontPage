@@ -19,6 +19,9 @@ final class FreshExtension_frontpage_Controller extends FreshRSS_index_Controlle
 	/** From this width on, an image stays sharp as a large tile (same as in freshtiles.js). */
 	private const MIN_LEAD_WIDTH = 560;
 
+	/** The lead story shows at most this many headlines of a summary. */
+	private const MAX_POINTS = 6;
+
 	/**
 	 * Start of an article in the template index/normal.phtml, possibly after a day
 	 * separator. If the pattern no longer matches, the page appears without sections.
@@ -189,7 +192,8 @@ final class FreshExtension_frontpage_Controller extends FreshRSS_index_Controlle
 		}
 
 		$items = '';
-		foreach ($xpath->query($digest . '/ul/li[strong]') ?: [] as $item) {
+		$points = '(' . $digest . '/ul/li[strong])[position() <= ' . self::MAX_POINTS . ']';
+		foreach ($xpath->query($points) ?: [] as $item) {
 			$sources = [];
 			foreach ($xpath->query('.//sup//a[@href]', $item) ?: [] as $link) {
 				$sources[] = $feeds[$link->getAttribute('href')] ?? '';

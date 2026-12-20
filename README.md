@@ -33,8 +33,8 @@ On a phone, everything is in one column:
 
 If the lead story is a summary of the
 [Daily Digest](https://github.com/stdAri/xExtension-DailyDigest) extension, it shows
-the headlines of the summary with the names of the feeds. This needs “Summary” in the
-article header (*Configuration → Display*).
+the first six headlines of the summary with the names of the feeds. This needs “Summary”
+in the article header (*Configuration → Display*).
 
 ## Behaviour
 
