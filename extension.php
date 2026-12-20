@@ -75,7 +75,7 @@ final class FrontPageExtension extends Minz_Extension {
 	}
 
 	/**
-	 * Adds the button in the toolbar, next to the built-in views.
+	 * Adds the button in the toolbar, before the built-in views.
 	 *
 	 * @param array<FreshRSS_ReadingMode> $modes
 	 * @return array<FreshRSS_ReadingMode>
@@ -88,7 +88,7 @@ final class FrontPageExtension extends Minz_Extension {
 			Minz_Request::controllerName() === self::CONTROLLER,
 		);
 		// As an inline SVG, the icon takes on the colour of the button
-		$modes[] = $mode->setName(file_get_contents($this->getPath() . '/static/icon.svg') ?: _t('ext.front_page.title'));
+		array_unshift($modes, $mode->setName(file_get_contents($this->getPath() . '/static/icon.svg') ?: _t('ext.front_page.title')));
 		return $modes;
 	}
 
