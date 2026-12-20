@@ -6,8 +6,6 @@ Styled for the [FreshTiles](https://github.com/0xfrnk/freshtiles) theme.
 
 <img src="screenshots/front-page-dark.webp" alt="Front page in the dark variant: a lead story across the full width, a section with one large and six small tiles, and a section with small tiles only" width="49%"> <img src="screenshots/front-page-light.webp" alt="The same front page in the light variant" width="49%">
 
-The articles in the screenshots are made up.
-
 ## The page
 
 The sections follow the order of the categories in the sidebar. Each category has one
@@ -54,14 +52,11 @@ in the article header (*Configuration → Display*).
 
 ## Requirements
 
-Tested with **FreshRSS 1.31.0** and FreshTiles, in Chrome on a desktop computer, with the
-dark and the light variant. Narrow screens were only tested in an emulated window, not on
-a phone. Turning the extension off is untested.
+Tested with **FreshRSS 1.31.0** in Chrome; narrow screens only in its device emulation.
 
-FreshTiles has to be from 20 December 2026 or later. With an older version, the back
-button can return to the front page but show the articles of another view.
-
-The styles are only loaded with FreshTiles. Other themes are untested.
+The extension needs the current version of FreshTiles. With release 1.2.0 or older, the
+back button can return to the front page but show the articles of another view. Other
+themes are not supported: the styles are only loaded with FreshTiles.
 
 ## Installation
 
