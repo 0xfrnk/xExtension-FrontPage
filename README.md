@@ -15,7 +15,7 @@ of four appearances:
 
 | Appearance | Content |
 |---|---|
-| Lead story | the latest article across the full width, without a heading |
+| Lead story | the first article across the full width, without a heading |
 | Large | one large tile, the rest small (5 articles in total) |
 | Small | small tiles only (4 articles, 3 if the grid has three columns) |
 | Hidden | does not appear |
@@ -23,7 +23,7 @@ of four appearances:
 Categories are small unless you choose something else. For “Large” and “Small” you can
 set a number of 1 to 20 articles per category. Empty categories are left out.
 
-The large tile goes to the first of the six latest articles that has an image. Images
+The large tile goes to the first article with an image among the first six. Images
 that are less than 560 px wide according to the feed do not count. If an image only
 turns out to be too small in the browser, it moves next to the text.
 
@@ -38,15 +38,19 @@ in the article header (*Configuration → Display*).
 
 ## Behaviour
 
-- Read articles stay on the page. The filters in the toolbar work here as well.
+- Filters and sorting work as in the main stream: without a choice in the toolbar, the
+  settings under *Configuration → Reading* apply.
 - Articles are marked as read as set under *Configuration → Reading*, also while
   scrolling. Scrolling does not load more.
-- The button next to “Show all” replaces the tiles of a section with the next unread
-  articles of the category. Tiles that are still unread stay so, and come back after the
-  last articles or a reload.
-- “Mark as read” in the toolbar applies to the whole main stream, including articles
-  that are not on the front page.
-- Searching, sorting and choosing a feed lead to the normal view.
+- The button next to “Show all” refreshes the feeds of the category that are due and
+  replaces the tiles of the section with the next unread articles. Tiles that are still
+  unread stay so. If there are no more unread articles, the section starts over, as after
+  a reload of the page.
+- The button at the end of the page marks the tiles on the page as read and opens the
+  front page anew. “Mark as read” in the toolbar applies to all categories, including
+  articles that are not on the front page.
+- The number next to the heading is the unread count of the main stream.
+- Searching and choosing a feed lead to the normal view.
 
 ## Requirements
 
@@ -94,7 +98,11 @@ and tile sizes are missing. The pattern is `TILE_START` in
 `Controllers/frontpageController.php`.
 
 FreshRSS has no interface for entries in the sidebar, so `static/frontpage.js` adds the
-one for the front page.
+one for the front page. The script also uses functions from `main.js`, listed at its top.
+
+Some parts of FreshRSS only work in its own views. For the addresses of the feeds, the
+search and the notice about new articles, the front page therefore passes for the main
+stream (`normalAction()` and `decorate()` in the controller).
 
 ## License
 

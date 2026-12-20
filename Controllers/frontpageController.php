@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Front page: the latest articles of each category in the order of the sidebar.
+ * Front page: the first articles of each category in the order of the sidebar.
  *
  * Uses the normal view of FreshRSS including its template and only supplies its own
  * selection of articles. That is why the action is called “normal” as well: the templates
@@ -11,9 +11,9 @@ declare(strict_types=1);
  */
 final class FreshExtension_frontpage_Controller extends FreshRSS_index_Controller {
 	/** Any of these parameters asks for a particular list of articles, not for the front page. */
-	private const STREAM_PARAMS = ['get', 'search', 'sort', 'order', 'cid', 'hours', 'nb', 'offset', 'id', 'ajax'];
+	private const STREAM_PARAMS = ['get', 'search', 'cid', 'hours', 'nb', 'offset', 'id', 'ajax'];
 
-	/** Of this many latest articles, the first one with a usable image becomes the large tile. */
+	/** Of this many first articles, the first one with a usable image becomes the large tile. */
 	private const LEAD_CANDIDATES = 6;
 
 	/** From this width on, an image stays sharp as a large tile (same as in freshtiles.js). */
@@ -39,7 +39,7 @@ final class FreshExtension_frontpage_Controller extends FreshRSS_index_Controlle
 
 	/**
 	 * Shows the whole page, or with the parameter “section” only the category with this
-	 * ID. frontpage.js loads the next articles of a section that way.
+	 * ID. frontpage.js refreshes a section that way.
 	 */
 	#[\Override]
 	public function normalAction(): void {
@@ -57,15 +57,32 @@ final class FreshExtension_frontpage_Controller extends FreshRSS_index_Controlle
 			return;	// Already forwarded to the login
 		}
 
-		// Without an explicit filter, show read articles too, otherwise the page empties while reading
-		if (Minz_Request::paramInt('state') === 0) {
+		$entries = $this->selectEntries($section);
+		if ($entries === [] && Minz_Request::paramInt('state') === 0 && FreshRSS_Context::userConf()->default_view === 'adaptive') {
+			// “Adaptive” shows read articles if there are no unread ones. FreshRSS looks at the
+			// main stream for that, but categories may be turned off here
 			FreshRSS_Context::$state = FreshRSS_Entry::STATE_ALL;
+			$entries = $this->selectEntries($section);
 		}
 
-		$entries = $this->selectEntries($section);
+		// In the head and the header of the page, FreshRSS only gives its own views the
+		// addresses of the feeds and a search that keeps the filter. After the header, the
+		// actual name is needed again, such as for the filters in the toolbar.
+		Minz_Request::_controllerName('index');
+		$callbackBeforeFeeds = $this->view->callbackBeforeFeeds;
+		$this->view->callbackBeforeFeeds = static function (FreshRSS_View $view) use ($callbackBeforeFeeds): void {
+			Minz_Request::_controllerName(FrontPageExtension::CONTROLLER);
+			$callbackBeforeFeeds($view);
+		};
+		// For the links of tags, the template adds the search to this address
+		$this->view->html_url = Minz_Url::display(['c' => 'index', 'a' => 'normal'], 'html', 'root');
+
 		$this->view->_path('index/normal.phtml');
 		$this->view->callbackBeforeEntries = function (FreshRSS_View $view) use ($entries): void {
 			$view->entries = new ArrayIterator($entries);
+			if ($entries === []) {
+				ob_start($this->decorate(...));	// For the empty page: the template discards the buffer below
+			}
 			// The template flushes the buffer before each article: decorate() gets them one by one
 			ob_start($this->decorate(...));
 		};
@@ -98,7 +115,9 @@ final class FreshExtension_frontpage_Controller extends FreshRSS_index_Controlle
 			$chosenCount = $extension->chosenCount($category->id());
 			$count = $chosenCount ?? $extension->defaultCount($category);
 			$entries = iterator_to_array(
-				$entryDAO->listWhere('c', $category->id(), FreshRSS_Context::$state, $filter, limit: max(self::LEAD_CANDIDATES, $count)),
+				$entryDAO->listWhere('c', $category->id(), FreshRSS_Context::$state, $filter,
+					sort: FreshRSS_Context::$sort, order: FreshRSS_Context::$order, limit: max(self::LEAD_CANDIDATES, $count),
+					secondary_sort: FreshRSS_Context::$secondary_sort, secondary_sort_order: FreshRSS_Context::$secondary_sort_order),
 				preserve_keys: false,
 			);
 			if ($entries === []) {
@@ -114,7 +133,7 @@ final class FreshExtension_frontpage_Controller extends FreshRSS_index_Controlle
 	}
 
 	/**
-	 * Lead story: the latest article across the full width, without a heading above it.
+	 * Lead story: the first article across the full width, without a heading above it.
 	 *
 	 * @return list<FreshRSS_Entry>
 	 */
@@ -168,22 +187,28 @@ final class FreshExtension_frontpage_Controller extends FreshRSS_index_Controlle
 	}
 
 	/**
-	 * Heading of a section, built like the day separators of FreshRSS, with a button for
-	 * the next unread articles (see frontpage.js). A filter for favourites applies to
-	 * them as well.
+	 * Heading of a section, built like the day separators of FreshRSS, with a button to
+	 * refresh it (see frontpage.js): one address is for unread articles, with a filter for
+	 * favourites still applied, the other for the section as it is now.
 	 */
 	private function heading(FreshRSS_Category $category): string {
 		$id = $category->id();
-		$url = _url('index', 'normal', 'get', 'c_' . $id);
+		$url = Minz_Url::display(['c' => 'index', 'a' => 'normal',
+			'params' => ['get' => 'c_' . $id] + FrontPageExtension::chosenParams()]);
+		$sectionUrl = static fn(int $state): string =>
+			_url(FrontPageExtension::CONTROLLER, 'normal', 'section', $id, 'state', $state,
+				'sort', FreshRSS_Context::$sort, 'order', FreshRSS_Context::$order, 'ajax', 1);
 		$favorites = FreshRSS_Context::$state & (FreshRSS_Entry::STATE_FAVORITE | FreshRSS_Entry::STATE_NOT_FAVORITE);
-		$moreUrl = _url(FrontPageExtension::CONTROLLER, 'normal', 'section', $id,
-			'state', FreshRSS_Entry::STATE_NOT_READ | $favorites, 'ajax', 1);
-		$more = _t('ext.front_page.load_more');
+		$feeds = array_map(static fn(FreshRSS_Feed $feed): int => $feed->id(), $category->feeds());
+		$title = _t('ext.front_page.refresh');
 		return '<div class="transition">' .
 			'<span class="transition-value"><a href="' . $url . '">' . $category->name() . '</a></span>' .
 			'<span class="name"><a href="' . $url . '">' . _t('ext.front_page.show_all') . '</a></span>' .
-			'<button type="button" class="as-link frontpage-more" data-category="' . $id . '" data-url="' . $moreUrl .
-			'" data-none="' . _t('ext.front_page.none_left') . '" title="' . $more . '" aria-label="' . $more . '">' .
+			'<button type="button" class="as-link frontpage-refresh" data-category="' . $id .
+			'" data-feeds="' . implode(',', $feeds) .
+			'" data-more-url="' . $sectionUrl(FreshRSS_Entry::STATE_NOT_READ | $favorites) .
+			'" data-reload-url="' . $sectionUrl(FreshRSS_Context::$state) .
+			'" data-none="' . _t('ext.front_page.none_left') . '" title="' . $title . '" aria-label="' . $title . '">' .
 			_i('refresh') . '</button></div>';
 	}
 
@@ -228,6 +253,10 @@ final class FreshExtension_frontpage_Controller extends FreshRSS_index_Controlle
 	/**
 	 * Adds headings and CSS classes to the output of the template. Runs as an output
 	 * buffer callback, where ob_start() is not allowed.
+	 *
+	 * The hidden element has the classes of the active entry “Main stream”. By them, main.js
+	 * recognises a view to which all new articles belong: it then announces them and updates
+	 * the number in the title. The entry itself is not active here (see frontpage.js).
 	 */
 	private function decorate(string $html): string {
 		$id = '';
@@ -237,7 +266,9 @@ final class FreshExtension_frontpage_Controller extends FreshRSS_index_Controlle
 				'<div class="flux' . $match[1] . ' ' . ($this->classes[$id] ?? '') . '" id="flux_' . $id . '"';
 		}, $html);
 		if ($id === '') {
-			return str_replace('<main id="stream" class="normal', '<main id="stream" class="normal frontpage', $html);
+			return preg_replace('~<main id="stream" class="normal([^"]*)">~', '<main id="stream" class="normal frontpage$1">' .
+				'<div class="category all active" hidden="hidden" data-marked-read="' . _t('feedback.sub.articles.marked_read') .
+				'" data-marked-unread="' . _t('feedback.sub.articles.marked_unread') . '"></div>', $html) ?? $html;
 		}
 		if (isset($this->summaries[$id])) {
 			$result = preg_replace_callback('~<div class="summary">.*?</div>~s',

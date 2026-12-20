@@ -52,6 +52,29 @@ final class FrontPageExtension extends Minz_Extension {
 	}
 
 	/**
+	 * Parameters for links: filter and sorting chosen in the toolbar, under the same
+	 * conditions as in the links in the sidebar of FreshRSS.
+	 *
+	 * @return array<string,int|string>
+	 */
+	public static function chosenParams(): array {
+		$params = [];
+		$state = Minz_Request::paramInt('state');
+		if ($state !== 0) {
+			$params['state'] = $state;
+		}
+		if (FreshRSS_Context::userConf()->sticky_sort) {
+			if (Minz_Request::paramString('sort') !== '') {
+				$params['sort'] = FreshRSS_Context::$sort;
+			}
+			if (Minz_Request::paramString('order') !== '') {
+				$params['order'] = FreshRSS_Context::$order;
+			}
+		}
+		return $params;
+	}
+
+	/**
 	 * Adds the button in the toolbar, next to the built-in views.
 	 *
 	 * @param array<FreshRSS_ReadingMode> $modes
@@ -61,7 +84,7 @@ final class FrontPageExtension extends Minz_Extension {
 		$mode = new FreshRSS_ReadingMode(
 			'view-' . self::CONTROLLER,
 			_t('ext.front_page.title'),
-			['c' => self::CONTROLLER, 'a' => 'normal', 'params' => []],
+			['c' => self::CONTROLLER, 'a' => 'normal', 'params' => self::chosenParams()],
 			Minz_Request::controllerName() === self::CONTROLLER,
 		);
 		// As an inline SVG, the icon takes on the colour of the button

@@ -4,6 +4,11 @@
  * headings, lead story, large and small tiles.
  */
 
+/*=== Entry in the sidebar: the count is only for the heading of the page, “Main stream” has the same */
+#frontpage-entry .title::after {
+	display: none;
+}
+
 /*=== Section headings */
 #stream.normal.frontpage > .transition {
 	padding: 1.9rem .15rem .75rem;
@@ -33,8 +38,8 @@
 	text-decoration: underline;
 }
 
-/* Button for the next unread articles. The negative margin offsets the padding */
-.frontpage-more {
+/* Button to refresh a section. The negative margin offsets the padding */
+.frontpage-refresh {
 	margin: calc(-1 * var(--freshtiles-icon-pad));
 	padding: var(--freshtiles-icon-pad);
 	display: flex;
@@ -43,11 +48,11 @@
 	transition: background-color var(--freshtiles-fast);
 }
 
-.frontpage-more:hover {
+.frontpage-refresh:hover {
 	background: var(--freshtiles-surface-2);
 }
 
-.frontpage-more[aria-busy] .icon {
+.frontpage-refresh[aria-busy] .icon {
 	animation: frontpage-spin 1s linear infinite;
 }
 
@@ -200,7 +205,7 @@
 	min-width: 0;
 }
 
-/*=== End of the page: nothing more to load */
-#stream.normal.frontpage > .stream-footer {
+/*=== End of the page: hidden until frontpage.js has prepared the button */
+#stream.normal.frontpage > .stream-footer:not(#frontpage-footer) {
 	display: none;
 }
