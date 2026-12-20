@@ -4,6 +4,8 @@ return [
 	'front_page' => [
 		'title' => 'Titelseite',
 		'show_all' => 'Alle anzeigen',
+		'load_more' => 'Weitere ungelesene Artikel laden',
+		'none_left' => 'Keine weiteren ungelesenen Artikel',
 		'config' => [
 			'legend' => 'Darstellung der Kategorien',
 			'help' => 'Die Kategorien erscheinen in der Reihenfolge der Seitenleiste.',

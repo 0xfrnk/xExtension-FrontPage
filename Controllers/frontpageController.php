@@ -37,10 +37,15 @@ final class FreshExtension_frontpage_Controller extends FreshRSS_index_Controlle
 	/** @var array<int|string,string> article ID => HTML that replaces the summary */
 	private array $summaries = [];
 
+	/**
+	 * Shows the whole page, or with the parameter “section” only the category with this
+	 * ID. frontpage.js loads the next articles of a section that way.
+	 */
 	#[\Override]
 	public function normalAction(): void {
+		$section = Minz_Request::paramInt('section');
 		$params = array_filter(Minz_Request::currentRequest()['params'], static fn(mixed $value): bool => $value !== '');
-		if (array_intersect_key($params, array_flip(self::STREAM_PARAMS)) !== []) {
+		if ($section === 0 && array_intersect_key($params, array_flip(self::STREAM_PARAMS)) !== []) {
 			Minz_Request::forward(['c' => 'index', 'a' => 'normal']);
 			return;
 		}
@@ -57,7 +62,7 @@ final class FreshExtension_frontpage_Controller extends FreshRSS_index_Controlle
 			FreshRSS_Context::$state = FreshRSS_Entry::STATE_ALL;
 		}
 
-		$entries = $this->selectEntries();
+		$entries = $this->selectEntries($section);
 		$this->view->_path('index/normal.phtml');
 		$this->view->callbackBeforeEntries = function (FreshRSS_View $view) use ($entries): void {
 			$view->entries = new ArrayIterator($entries);
@@ -73,24 +78,27 @@ final class FreshExtension_frontpage_Controller extends FreshRSS_index_Controlle
 	/**
 	 * Selects the articles of all categories and remembers what their tiles look like.
 	 *
+	 * @param int $section ID of the only category to select, 0 for all
 	 * @return list<FreshRSS_Entry>
 	 */
-	private function selectEntries(): array {
+	private function selectEntries(int $section): array {
 		$extension = Minz_ExtensionManager::findExtension('Front Page');
 		if (!($extension instanceof FrontPageExtension)) {
 			return [];
 		}
 		$entryDAO = FreshRSS_Factory::createEntryDao();
+		$skip = Minz_Request::paramString('skip');	// IDs of articles that were already shown
+		$filter = preg_match('/\A\d+(?:,\d+)*\z/', $skip) === 1 ? new FreshRSS_BooleanSearch('-e:' . $skip) : null;
 		$selected = [];
 		foreach (FreshRSS_Context::categories() as $category) {
 			$layout = $extension->layoutOf($category);
-			if ($layout === 'off') {
+			if ($layout === 'off' || ($section !== 0 && $category->id() !== $section)) {
 				continue;
 			}
 			$chosenCount = $extension->chosenCount($category->id());
 			$count = $chosenCount ?? $extension->defaultCount($category);
 			$entries = iterator_to_array(
-				$entryDAO->listWhere('c', $category->id(), FreshRSS_Context::$state, limit: max(self::LEAD_CANDIDATES, $count)),
+				$entryDAO->listWhere('c', $category->id(), FreshRSS_Context::$state, $filter, limit: max(self::LEAD_CANDIDATES, $count)),
 				preserve_keys: false,
 			);
 			if ($entries === []) {
@@ -159,12 +167,24 @@ final class FreshExtension_frontpage_Controller extends FreshRSS_index_Controlle
 		return $entries;
 	}
 
-	/** Heading of a section, built like the day separators of FreshRSS. */
+	/**
+	 * Heading of a section, built like the day separators of FreshRSS, with a button for
+	 * the next unread articles (see frontpage.js). A filter for favourites applies to
+	 * them as well.
+	 */
 	private function heading(FreshRSS_Category $category): string {
-		$url = _url('index', 'normal', 'get', 'c_' . $category->id());
+		$id = $category->id();
+		$url = _url('index', 'normal', 'get', 'c_' . $id);
+		$favorites = FreshRSS_Context::$state & (FreshRSS_Entry::STATE_FAVORITE | FreshRSS_Entry::STATE_NOT_FAVORITE);
+		$moreUrl = _url(FrontPageExtension::CONTROLLER, 'normal', 'section', $id,
+			'state', FreshRSS_Entry::STATE_NOT_READ | $favorites, 'ajax', 1);
+		$more = _t('ext.front_page.load_more');
 		return '<div class="transition">' .
 			'<span class="transition-value"><a href="' . $url . '">' . $category->name() . '</a></span>' .
-			'<span class="name"><a href="' . $url . '">' . _t('ext.front_page.show_all') . '</a></span></div>';
+			'<span class="name"><a href="' . $url . '">' . _t('ext.front_page.show_all') . '</a></span>' .
+			'<button type="button" class="as-link frontpage-more" data-category="' . $id . '" data-url="' . $moreUrl .
+			'" data-none="' . _t('ext.front_page.none_left') . '" title="' . $more . '" aria-label="' . $more . '">' .
+			_i('refresh') . '</button></div>';
 	}
 
 	/**

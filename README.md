@@ -41,6 +41,9 @@ in the article header (*Configuration → Display*).
 - Read articles stay on the page. The filters in the toolbar work here as well.
 - Articles are marked as read as set under *Configuration → Reading*, also while
   scrolling. Scrolling does not load more.
+- The button next to “Show all” replaces the tiles of a section with the next unread
+  articles of the category. Tiles that are still unread stay so, and come back after the
+  last articles or a reload.
 - “Mark as read” in the toolbar applies to the whole main stream, including articles
   that are not on the front page.
 - Searching, sorting and choosing a feed lead to the normal view.

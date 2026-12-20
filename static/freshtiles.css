@@ -34,6 +34,28 @@
 	text-decoration: underline;
 }
 
+/* Button for the next unread articles. The negative margin offsets the padding */
+.frontpage-more {
+	margin: calc(-1 * var(--freshtiles-icon-pad));
+	padding: var(--freshtiles-icon-pad);
+	border-radius: var(--freshtiles-radius-sm);
+	display: flex;
+	order: 3;
+	transition: background-color var(--freshtiles-fast);
+}
+
+.frontpage-more:hover {
+	background: var(--freshtiles-surface-2);
+}
+
+.frontpage-more[aria-busy] .icon {
+	animation: frontpage-spin 1s linear infinite;
+}
+
+@keyframes frontpage-spin {
+	to { rotate: 1turn; }
+}
+
 /*=== Lead story */
 #stream.normal.frontpage > .frontpage-hero {
 	background: linear-gradient(120deg, var(--freshtiles-accent-soft), transparent 60%), var(--freshtiles-surface);

@@ -1,10 +1,12 @@
 /**
  * Front Page – entry “Front page” in the sidebar, above “Main stream”, marking of large
- * tiles with a small image, and saving the settings in the panel.
+ * tiles with a small image, loading more articles in a section, and saving the settings
+ * in the panel.
  *
  * FreshRSS has no interface for extensions to add the entry. Its label, address and icon
  * come from the button in the toolbar, which the extension registers.
  */
+/* globals context, enforce_referrer_allowlist, openNotification, pending_entries */
 (function () {
 	'use strict';
 
@@ -80,6 +82,80 @@
 	}
 
 	/**
+	 * Waits until FreshRSS has an answer for all read marks: it looks up the tiles by ID,
+	 * and articles that were just scrolled past would otherwise come back as unread.
+	 * @returns {Promise<void>} rejects after 5 s without an answer
+	 */
+	async function settleMarks() {
+		const until = Date.now() + 5000;
+		while (Object.keys(pending_entries).length > 0) {
+			if (Date.now() > until) {
+				throw new Error('marks');
+			}
+			await new Promise((resolve) => setTimeout(resolve, 50));
+		}
+	}
+
+	/**
+	 * Replaces the tiles of a section with the next unread articles of its category. Tiles
+	 * that are still unread stay so; the button remembers them, otherwise they would be
+	 * the next ones again. After the last articles it starts over.
+	 * @param {HTMLButtonElement} button
+	 */
+	async function loadMore(button) {
+		const { category, url, none } = button.dataset;
+		const tiles = () => [...document.querySelectorAll('#stream > .flux[data-category="' + category + '"]')];
+		button.setAttribute('aria-busy', 'true');
+		try {
+			await settleMarks();
+			// Without the tile that is hidden with three columns (see freshtiles.css)
+			const unread = tiles().filter((tile) => tile.matches('.not_read') && tile.offsetHeight > 0)
+				.map((tile) => tile.dataset.entry);
+			const skip = [button.dataset.skip, ...unread].filter(Boolean).join(',');
+			const res = await fetch(url + '&skip=' + skip);
+			const next = new DOMParser().parseFromString(await res.text(), 'text/html').getElementById('stream');
+			if (!res.ok || !next) {
+				throw new Error('response');
+			}
+			await settleMarks();
+			if (!button.isConnected) {
+				return;	// Another view meanwhile
+			}
+			const fresh = next.querySelectorAll(':scope > .flux');
+			button.dataset.skip = fresh.length > 0 ? skip : '';
+			if (fresh.length === 0) {
+				openNotification(none, 'good');
+				return;
+			}
+			enforce_referrer_allowlist(next);
+			// FreshTiles sizes new tiles when they are drawn. Until then the page would be too
+			// short, and the browser would scroll up near its end
+			const stream = button.closest('#stream');
+			stream.style.minHeight = stream.offsetHeight + 'px';
+			requestAnimationFrame(() => requestAnimationFrame(() => stream.style.removeProperty('min-height')));
+			tiles().forEach((tile) => tile.remove());
+			// In small sections, an empty element follows the heading
+			const heading = button.closest('.transition');
+			(heading.nextElementSibling?.hidden ? heading.nextElementSibling : heading).after(...fresh);
+			// Extensions process new articles on this event, as when FreshRSS loads more
+			document.body.dispatchEvent(new Event('freshrss:load-more', { bubbles: true }));
+		} catch (err) {
+			console.warn('Front Page: loading more articles failed (' + err.message + ')');
+			openNotification(context.i18n.notif_request_failed, 'bad');
+		} finally {
+			button.removeAttribute('aria-busy');
+		}
+	}
+
+	/** @param {MouseEvent} e */
+	function onClick(e) {
+		const button = e.target instanceof Element && e.target.closest('.frontpage-more');
+		if (button && !button.hasAttribute('aria-busy')) {
+			loadMore(button);
+		}
+	}
+
+	/**
 	 * Saves the settings in the background if they are open in the panel: otherwise FreshRSS
 	 * reloads the page, which closes it. If something goes wrong, the form is sent normally.
 	 * @param {SubmitEvent} e
@@ -121,6 +197,7 @@
 		new MutationObserver(checkLeads).observe(document.documentElement, { attributeFilter: ['class'] });
 	}
 
+	document.addEventListener('click', onClick);
 	document.addEventListener('submit', onSubmit);
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', init);
