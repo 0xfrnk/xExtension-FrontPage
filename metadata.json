@@ -1,0 +1,9 @@
+{
+	"name": "Front Page",
+	"author": "0xfrnk",
+	"description": "A front page like that of a newspaper: the latest articles of each category, grouped by section. Styled for the FreshTiles theme.",
+	"version": "0.1.0",
+	"entrypoint": "FrontPage",
+	"type": "user",
+	"compatibility": "1.31.0"
+}

@@ -1,0 +1,40 @@
+<?php
+declare(strict_types=1);
+/** @var FrontPageExtension $this */
+?>
+<form id="frontpage-settings" data-saved="<?= _t('feedback.conf.updated') ?>" action="<?= _url('extension', 'configure', 'e', urlencode($this->getName())) ?>" method="post">
+	<input type="hidden" name="_csrf" value="<?= FreshRSS_Auth::csrfToken() ?>" />
+	<fieldset>
+		<legend><?= _t('ext.front_page.config.legend') ?></legend>
+		<p class="help"><?= _t('ext.front_page.config.help') ?></p>
+		<p class="help"><?= _t('ext.front_page.config.help_count') ?></p>
+		<?php
+		foreach (FreshRSS_Context::categories() as $category):
+			$field = 'layout_' . $category->id();
+			$chosen = $this->layoutOf($category);
+		?>
+		<div class="form-group">
+			<label class="group-name" for="<?= $field ?>"><?= $category->name() ?></label>
+			<div class="group-controls">
+				<select name="<?= $field ?>" id="<?= $field ?>">
+					<?php foreach (FrontPageExtension::LAYOUTS as $layout): ?>
+					<option value="<?= $layout ?>"<?= $layout === $chosen ? ' selected="selected"' : '' ?>><?= _t('ext.front_page.config.' . $layout) ?></option>
+					<?php endforeach; ?>
+				</select>
+				<label>
+					<input type="number" name="count_<?= $category->id() ?>" min="1" max="<?= FrontPageExtension::MAX_ARTICLES ?>" value="<?=
+						$this->chosenCount($category->id()) ?>" placeholder="<?= $this->defaultCount($category) ?>" />
+					<?= _t('ext.front_page.config.articles') ?>
+				</label>
+			</div>
+		</div>
+		<?php endforeach; ?>
+		<p class="help"><?= _t('ext.front_page.config.start') ?></p>
+	</fieldset>
+	<div class="form-group form-actions">
+		<div class="group-controls">
+			<button type="submit" class="btn btn-important"><?= _t('gen.action.submit') ?></button>
+			<button type="reset" class="btn"><?= _t('gen.action.cancel') ?></button>
+		</div>
+	</div>
+</form>

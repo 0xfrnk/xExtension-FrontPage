@@ -1,0 +1,162 @@
+/*
+ * Front page in the FreshTiles theme. Only loaded with this theme, whose variables it
+ * uses. Tiles, grid and reading pane come from there unchanged; this file only adds
+ * headings, lead story, large and small tiles.
+ */
+
+/*=== Section headings */
+#stream.normal.frontpage > .transition {
+	padding: 1.9rem .15rem .75rem;
+}
+
+#stream.normal.frontpage > .transition .transition-value a {
+	font-family: var(--freshtiles-font-display);
+	color: var(--freshtiles-text);
+	font-size: 1.35rem;
+	font-weight: 680;
+	letter-spacing: -.015em;
+	text-transform: none;
+}
+
+#stream.normal.frontpage > .transition .name a {
+	color: var(--freshtiles-accent-text);
+	font-size: .82rem;
+	font-weight: 550;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+#stream.normal.frontpage > .transition .transition-value a:hover {
+	color: var(--freshtiles-accent-text);
+}
+
+#stream.normal.frontpage > .transition .name a:hover {
+	text-decoration: underline;
+}
+
+/*=== Lead story */
+#stream.normal.frontpage > .frontpage-hero {
+	background: linear-gradient(120deg, var(--freshtiles-accent-soft), transparent 60%), var(--freshtiles-surface);
+	border-color: var(--freshtiles-accent-line);
+	grid-column: 1 / -1;
+}
+
+#stream.normal.frontpage > .frontpage-hero .flux_header .item-element.title,
+#stream.normal.frontpage > .frontpage-lead:is(.frontpage-small-image, :not(:has(.item.thumbnail img))) .flux_header .item-element.title {
+	font-size: 1.5rem;
+}
+
+.frontpage-points {
+	margin: .9rem 0 .4rem;
+	padding: 0;
+	columns: 20rem;
+	column-gap: 2rem;
+	grid-area: sum;
+	list-style: none;
+	white-space: normal;
+}
+
+.frontpage-points li {
+	margin: 0 0 .7rem;
+	padding-inline-start: .9rem;
+	color: var(--freshtiles-text);
+	border-inline-start: 2px solid var(--freshtiles-accent-line);
+	font-size: .98rem;
+	font-weight: 560;
+	line-height: 1.35;
+	break-inside: avoid;
+}
+
+.frontpage-points small {
+	margin-top: .15rem;
+	display: block;
+	color: var(--freshtiles-text-muted);
+	font-size: .78rem;
+	font-weight: 450;
+}
+
+/*=== Large tile: two columns wide from three columns on, whatever the size of the image */
+#stream.normal.frontpage[data-freshtiles-cols]:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .frontpage-lead {
+	grid-column: span 2;
+}
+
+/* Small image (class set by frontpage.js): to the right of title and text */
+#stream.normal.frontpage[data-freshtiles-cols]:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .frontpage-small-image:has(.item.thumbnail img) .flux_header {
+	grid-template-columns: auto auto auto auto minmax(0, 1fr) auto 11rem;
+	grid-template-rows: auto auto 1fr auto;
+	grid-template-areas: "site  site  site  site  site  date  thumb"
+		"title title title title title title thumb"
+		"sum   sum   sum   sum   sum   sum   thumb"
+		"read  star  lab   share .     link  thumb";
+}
+
+#stream.normal.frontpage[data-freshtiles-cols]:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .frontpage-small-image .flux_header .summary {
+	-webkit-line-clamp: 6;
+}
+
+/* With three columns and no large image, the tile is only as tall as two small ones. The
+ * third small one stays on the right, the fourth fills the space below the large one; if
+ * there is no fourth, the third does. Lines counted from the end do not create new columns
+ * when the grid gets narrower */
+#stream.normal.frontpage[data-freshtiles-cols="3"] > .frontpage-lead:is(.frontpage-small-image, :not(:has(.item.thumbnail img))) + .flux + .flux + .frontpage-compact:has(+ .flux) {
+	grid-column: -2 / -1;
+}
+
+#stream.normal.frontpage[data-freshtiles-cols="3"] > .frontpage-lead:is(.frontpage-small-image, :not(:has(.item.thumbnail img))) + .flux + .flux + .frontpage-compact:not(:has(+ .flux)),
+#stream.normal.frontpage[data-freshtiles-cols="3"] > .frontpage-lead:is(.frontpage-small-image, :not(:has(.item.thumbnail img))) + .flux + .flux + .flux + .frontpage-compact {
+	grid-column: 1 / -2;
+}
+
+/*=== Small tiles: feed, date, title and a small image on the right */
+#stream.normal.frontpage > .frontpage-compact .flux_header {
+	padding-bottom: 1rem;
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-rows: auto 1fr;
+	grid-template-areas: "site  date"
+		"title title";
+	align-items: start;
+}
+
+#stream.normal.frontpage > .frontpage-compact:has(.item.thumbnail img) .flux_header {
+	grid-template-columns: minmax(0, 1fr) auto 5.25rem;
+	grid-template-areas: "site  date  thumb"
+		"title title thumb";
+}
+
+#stream.normal.frontpage > .frontpage-compact .flux_header > .item.thumbnail,
+#stream.normal.frontpage[data-freshtiles-cols]:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .frontpage-small-image .flux_header > .item.thumbnail {
+	margin-block: 1rem 0;
+	margin-inline: .9rem 0;
+	border-radius: var(--freshtiles-radius-sm);
+	align-self: start;
+	aspect-ratio: 1;
+}
+
+#stream.normal.frontpage > .frontpage-compact .flux_header .item-element.title {
+	font-size: 1rem;
+}
+
+#stream.normal.frontpage > .frontpage-compact .flux_header :is(.summary, .item.manage, .item.labels, .item.share, .item.link) {
+	display: none;
+}
+
+/* With three columns, the fourth tile would be alone in its row. It has to be there when
+ * open, because the reading pane is inside the tile */
+#stream.normal.frontpage[data-freshtiles-cols="3"] > .frontpage-spare:not(.active) {
+	display: none;
+}
+
+/*=== Settings: number next to the selection */
+#frontpage-settings .group-controls label {
+	display: inline-block;
+}
+
+#frontpage-settings input[type="number"] {
+	width: 5rem;
+	min-width: 0;
+}
+
+/*=== End of the page: nothing more to load */
+#stream.normal.frontpage > .stream-footer {
+	display: none;
+}
